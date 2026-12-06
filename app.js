@@ -61,10 +61,18 @@ function dayInfo(d){
   const e = (typeof CAL!=='undefined') && CAL[d];
   return e ? {main:e[0], comm:e[1], cl:e[2]} : null;
 }
+function saintLine(d,i){
+  const e=(typeof SAINTS!=='undefined')&&SAINTS[d.slice(5)]; if(!e) return '';
+  const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+  const core=norm(e[0]).replace(/^(saint|sainte|bienheureux|bienheureuse)\s+/,'');
+  if(i && core.length>3 && norm(i.main+' '+i.comm).includes(core)) return '';
+  const desc=e[1].replace(/<[^>]+>/g,'');
+  return `<p class="sub saint2" style="margin:.7em 0 0;color:var(--tx)"><b>🕊 Saint du jour :</b> ${esc(e[0])}${desc?' <span style="color:var(--mut)">— '+esc(desc)+'</span>':''} <a href="https://nominis.cef.fr/" target="_blank" rel="noopener" style="color:var(--ac);font-size:.8rem">Nominis</a></p>`;
+}
 function saintCard(){
   const d = today(), i = dayInfo(d);
   if(!i) return `<div class="card"><b>📖 Messe du jour</b><p class="sub" style="margin:.3em 0 0">Épître et évangile selon le calendrier traditionnel</p><button class="btn ghost" id="sm">Voir</button></div>`;
-  return `<div class="card gold"><span class="pill">Saint du jour${i.cl?' · '+CLS[i.cl]:''}</span><h2 style="margin:.4em 0 .1em">${esc(i.main)}</h2>${i.comm?`<p class="sub" style="margin:0">${esc(i.comm)}</p>`:''}<button class="btn ghost" id="sm">📖 Épître et évangile</button></div>`;
+  return `<div class="card gold"><span class="pill">Liturgie du jour${i.cl?' · '+CLS[i.cl]:''}</span><h2 style="margin:.4em 0 .1em">${esc(i.main)}</h2>${i.comm?`<p class="sub" style="margin:0">${esc(i.comm)}</p>`:''}${saintLine(d,i)}<button class="btn ghost" id="sm">📖 Épître et évangile</button></div>`;
 }
 function fmtDate(s){ const [y,m,d]=s.split('-').map(Number); const dt=new Date(y,m-1,d); return DAYN[dt.getDay()]+' '+d+' '+MOIS_D[m-1]+' '+y; }
 function shiftDay(s,n){ const [y,m,d]=s.split('-').map(Number); const dt=new Date(y,m-1,d+n); return iso(dt); }
@@ -73,7 +81,7 @@ function messe(arg){
   const i = dayInfo(d);
   view.innerHTML = `<div class="head"><div class="medal big">${ART.svg('calice',74)}</div><h1>Messe du jour</h1><p class="sub">Calendrier traditionnel (missel de 1962)</p>${ART.fleuron}</div>
     <div class="row" style="justify-content:space-between"><button class="btn ghost small" id="pd">←</button><b style="text-align:center">${fmtDate(d)}</b><button class="btn ghost small" id="nd">→</button></div>
-    ${i ? `<div class="card gold">${i.cl?`<span class="pill">${CLS[i.cl]}</span>`:''}<h2 style="margin:.1em 0 .1em">${esc(i.main)}</h2>${i.comm?`<p class="sub" style="margin:0">+ ${esc(i.comm)}</p>`:''}</div>`
+    ${i ? `<div class="card gold">${i.cl?`<span class="pill">${CLS[i.cl]}</span>`:''}<h2 style="margin:.1em 0 .1em">${esc(i.main)}</h2>${i.comm?`<p class="sub" style="margin:0">+ ${esc(i.comm)}</p>`:''}${saintLine(d,i)}</div>`
       : `<div class="card"><p class="sub" style="margin:0">Cette date est hors du calendrier intégré (jusqu'au ${fmtDate(CAL_END)}). Le lien ci-dessous donne quand même la messe du jour.</p></div>`}
     <a class="btn" href="${ordoUrl(d)}" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">📖 Lire l'épître et l'évangile du jour</a>
     <p class="sub" style="text-align:center;margin-top:10px">S'ouvre sur l'Ordo de la Fraternité Saint-Pie X (latin et français). Il faut une connexion.</p>
