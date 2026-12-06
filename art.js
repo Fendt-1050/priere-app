@@ -1,6 +1,6 @@
 // Illustrations SVG originales (hors ligne, libres de droits)
 const ART = (() => {
-  const G='#d4a84b', G2='#8f7230';
+  const G='#1f4e8c', G2='#3b6ba8';
   const rays=(n,r1,r2,w=1.2,op=.5)=>Array.from({length:n},(_,i)=>{const a=i*2*Math.PI/n;return `<line x1="${(100+r1*Math.cos(a)).toFixed(1)}" y1="${(100+r1*Math.sin(a)).toFixed(1)}" x2="${(100+r2*Math.cos(a)).toFixed(1)}" y2="${(100+r2*Math.sin(a)).toFixed(1)}" stroke="${G}" stroke-width="${w}" opacity="${op}"/>`}).join('');
   const rose = () => { // rosace gothique
     let p=''; for(let i=0;i<12;i++){const a=i*30;p+=`<ellipse cx="100" cy="58" rx="9" ry="22" transform="rotate(${a} 100 100)" fill="none" stroke="${G}" stroke-width="1.2" opacity=".7"/>`}
@@ -12,7 +12,7 @@ const ART = (() => {
     soleil: ()=>`<circle cx="100" cy="100" r="30" fill="${G}" opacity=".9"/><circle cx="100" cy="100" r="40" fill="none" stroke="${G}" opacity=".5"/>${rays(32,48,86,1.6,.7)}`,
     lune: ()=>`<path d="M122 52a52 52 0 1 0 0 96a42 42 0 1 1 0-96z" fill="${G}"/>`+[[48,50,2.6],[160,60,2],[170,120,3],[40,128,2],[150,28,1.8],[70,168,2.2],[176,160,1.6]].map(([x,y,r])=>`<path d="M${x} ${y-r*2.4}L${x+r*.6} ${y-r*.6}L${x+r*2.4} ${y}L${x+r*.6} ${y+r*.6}L${x} ${y+r*2.4}L${x-r*.6} ${y+r*.6}L${x-r*2.4} ${y}L${x-r*.6} ${y-r*.6}z" fill="${G}" opacity=".85"/>`).join(''),
     lys: ()=>`<g fill="${G}"><path d="M100 34c-22 22-24 52-6 78 4 6 8 10 6 20 -2-10 2-14 6-20 18-26 16-56-6-78z"/><path d="M96 98c-14-26-44-34-62-18 18 0 30 8 36 24 8 8 18 8 26 -6z" opacity=".9"/><path d="M104 98c14-26 44-34 62-18-18 0-30 8-36 24-8 8-18 8-26-6z" opacity=".9"/><rect x="82" y="128" width="36" height="9" rx="4"/><path d="M100 137c-6 12-6 24 0 36 6-12 6-24 0-36z" opacity=".8"/></g>`,
-    etoile: ()=>rose().replace(/stroke="#8f7230"/,'stroke="#8f7230"')+`<path d="M100 56l10 28 30 2-23 19 8 29-25-17-25 17 8-29-23-19 30-2z" fill="${G}"/>`,
+    etoile: ()=>rose().replace(/stroke="#3b6ba8"/,'stroke="#3b6ba8"')+`<path d="M100 56l10 28 30 2-23 19 8 29-25-17-25 17 8-29-23-19 30-2z" fill="${G}"/>`,
     coeur: ()=>`<path d="M100 164C46 124 38 84 58 66c14-12 34-6 42 10 8-16 28-22 42-10 20 18 12 58-42 98z" fill="none" stroke="${G}" stroke-width="3"/><path d="M100 40v28M84 52h32" stroke="${G}" stroke-width="3.5" stroke-linecap="round"/>`+`<circle cx="100" cy="106" r="5" fill="${G}"/>`,
     colombe: ()=>`<g fill="${G}"><path d="M44 112c20-4 34-18 44-38 6-12 18-20 30-18l22-12-8 20c10 6 12 18 6 30-8 16-28 24-46 22 10-2 22-8 28-16-18 12-44 16-76 12z"/><path d="M92 90c-16-30-40-44-60-40 14 4 30 16 42 40z" opacity=".75"/></g>`+rays(18,70,92,1,.35),
     croixsimple: ()=>cross(1.2),
