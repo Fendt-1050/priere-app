@@ -1,0 +1,77 @@
+:root{--bg:#14110f;--card:#1f1a17;--card2:#2a231e;--tx:#f1e9dc;--mut:#a79b8a;--gold:#d4a84b;--gold2:#8f7230;--ok:#7fb069}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg) radial-gradient(ellipse at 50% -10%,#3a2c18 0,#14110f 55%) fixed;color:var(--tx);font:17px/1.55 Georgia,'Iowan Old Style',serif}
+main{max-width:640px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) 16px 110px}
+h1{font-size:1.7rem;margin:.2em 0 .1em;font-weight:600}
+h2{font-size:1.15rem;margin:1.4em 0 .5em;color:var(--gold);font-weight:600;letter-spacing:.02em}
+.sub{color:var(--mut);margin:0 0 1em;font-size:.95rem}
+.card{background:var(--card);border:1px solid #2f2822;border-radius:16px;padding:16px;margin:12px 0}
+.card.gold{border-color:var(--gold2);background:linear-gradient(160deg,#2a2217,#1f1a17)}
+.row{display:flex;gap:10px;align-items:center}
+.grow{flex:1}
+button{font:inherit;color:inherit}
+.btn{display:block;width:100%;background:var(--gold);color:#1a1409;border:0;border-radius:14px;padding:14px;font-weight:700;font-size:1rem;margin-top:12px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--gold);border:1px solid var(--gold2)}
+.btn.small{display:inline-block;width:auto;padding:8px 14px;margin:0;font-size:.9rem}
+.list button.item{display:flex;width:100%;text-align:left;align-items:center;gap:12px;background:var(--card);border:1px solid #2f2822;border-radius:14px;padding:14px;margin:8px 0;cursor:pointer}
+.item .ic{font-size:1.5rem;width:34px;text-align:center}
+.item small{display:block;color:var(--mut)}
+.back{background:none;border:0;color:var(--gold);padding:6px 0;font-size:1rem;cursor:pointer}
+.step{padding:14px 0;border-bottom:1px solid #2f2822}
+.step h3{margin:0 0 4px;font-size:.85rem;text-transform:uppercase;letter-spacing:.1em;color:var(--gold)}
+.step p{margin:0;white-space:pre-line}
+.dots{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:14px 0}
+.dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--gold2)}
+.dot.on{background:var(--gold);border-color:var(--gold)}
+.big{font-size:1.25rem;line-height:1.7;text-align:center;white-space:pre-line;margin:18px 0}
+.pill{display:inline-block;background:var(--card2);color:var(--gold);border-radius:99px;padding:3px 12px;font-size:.8rem}
+.week{display:flex;justify-content:space-between;margin-top:10px}
+.week div{text-align:center;font-size:.75rem;color:var(--mut)}
+.week span{display:block;width:30px;height:30px;line-height:30px;border-radius:50%;background:var(--card2);margin:0 auto 4px}
+.week .on span{background:var(--gold);color:#1a1409;font-weight:700}
+.bar{height:6px;background:var(--card2);border-radius:99px;overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;background:var(--gold)}
+.timer{font-size:4rem;text-align:center;font-variant-numeric:tabular-nums;margin:22px 0;letter-spacing:.04em}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:var(--card2);border:1px solid #3a3027;border-radius:99px;padding:8px 16px;cursor:pointer}
+.chip.on{background:var(--gold);color:#1a1409;border-color:var(--gold)}
+textarea,input[type=text]{width:100%;background:var(--card);color:var(--tx);border:1px solid #3a3027;border-radius:12px;padding:12px;font:inherit}
+.int{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-bottom:1px solid #2f2822}
+.int.done p{text-decoration:line-through;color:var(--mut)}
+.int p{margin:0;flex:1}
+.int button{background:none;border:0;color:var(--mut);font-size:1.1rem;cursor:pointer}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#0e0c0a;border-top:1px solid #2f2822;padding:6px 4px calc(env(safe-area-inset-bottom) + 6px)}
+nav button{flex:1;background:none;border:0;color:var(--mut);font-size:.68rem;padding:6px 0;cursor:pointer}
+nav button i{display:block;font-style:normal;font-size:1.3rem}
+nav button.on{color:var(--gold)}
+.fade{animation:f .25s ease}
+@keyframes f{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.art{display:block;margin:0 auto;filter:drop-shadow(0 0 12px rgba(212,168,75,.25))}
+.art.hero{animation:glow 5s ease-in-out infinite alternate}
+@keyframes glow{from{opacity:.8;transform:scale(.98)}to{opacity:1;transform:scale(1.02)}}
+.fleuron{display:block;width:210px;max-width:70%;margin:10px auto 6px}
+.hero,.head,.banner{text-align:center;margin-bottom:6px}
+.hero h1,.head h1,.banner h1{font-size:2rem;letter-spacing:.04em;font-weight:500;margin:.15em 0}
+.hero .sub,.head .sub,.banner .sub{margin:0}
+.medal{flex:none;width:68px;height:68px;border-radius:50%;background:radial-gradient(circle,#3a2d18,#1c1710);border:1px solid var(--gold2);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.medal .art{width:62px;height:62px;filter:none}
+.medal.big{width:90px;height:90px;margin:0 auto 6px}.medal.big .art{width:80px;height:80px}
+.item .ic{width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#2a2217;border:1px solid var(--gold2);flex:none}
+.item .ic .art{width:30px;height:30px;filter:none}
+.list button.item{background:linear-gradient(120deg,#231c15,#1c1713);transition:transform .15s,border-color .15s}
+.list button.item:active{transform:scale(.985);border-color:var(--gold)}
+.card{box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.card.gold{background:linear-gradient(160deg,#33281a,#1f1a17)}
+.banner .art{width:96px;height:96px;margin-bottom:4px}
+.step h3::before{content:"✦ ";opacity:.7}
+.step p::first-letter{color:var(--gold);font-size:1.5em;font-weight:600}
+h2{text-align:left}
+.big{font-style:italic;color:#f4e3b8}
+
+.pic{margin:12px 0;border:1px solid var(--gold2);border-radius:14px;overflow:hidden;background:#14100a;box-shadow:0 6px 22px #0008}
+.pic img{display:block;width:100%;max-height:340px;object-fit:cover;object-position:center 20%;background:#1c1710;min-height:120px}
+.pic figcaption{padding:8px 12px;text-align:center;font-style:italic;font-size:.95rem}
+.pic figcaption small{opacity:.65;font-style:normal;font-size:.72rem}
+.pic.sm img{max-height:220px}
+.credits{font-size:.7rem;opacity:.55;text-align:center;margin:18px 6px}
