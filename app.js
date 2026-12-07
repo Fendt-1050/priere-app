@@ -65,7 +65,9 @@ function saintLine(d,i){
   const e=(typeof SAINTS!=='undefined')&&SAINTS[d.slice(5)]; if(!e) return '';
   const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
   const core=norm(e[0]).replace(/^(saint|sainte|bienheureux|bienheureuse)\s+/,'');
-  if(i && core.length>3 && norm(i.main+' '+i.comm).includes(core)) return '';
+  const t=i?norm(i.main+' '+i.comm):'', first=core.split(/[ ,]/)[0];
+  const saint=/^(saint|sainte|bienheureux|bienheureuse) /.test(norm(e[0]));
+  if(!saint || (t && new RegExp('(saint|sainte|saints|saintes) '+first+'(?![a-z-])').test(t))) return '';
   const desc=e[1].replace(/<[^>]+>/g,'');
   return `<p class="sub saint2" style="margin:.7em 0 0;color:var(--tx)"><b>🕊 Saint du jour :</b> ${esc(e[0])}${desc?' <span style="color:var(--mut)">— '+esc(desc)+'</span>':''} <a href="https://nominis.cef.fr/" target="_blank" rel="noopener" style="color:var(--ac);font-size:.8rem">Nominis</a></p>`;
 }
@@ -148,5 +150,9 @@ function rosaryrun(k){
 }
 
 go('home');
-if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  // recharge une fois quand une nouvelle version prend le relais
+  if(navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload(),{once:true});
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
 })();
