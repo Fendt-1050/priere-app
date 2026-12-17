@@ -59,7 +59,7 @@ function citation(dat){
   let t = l.corps.replace(/\n/g, ' ').replace(/^(En ce temps-là|En ces jours-là|Frères|Mes frères|Mes bien-aimés|Mes très chers frères|Mes très chers)\s*[,:]\s*/i, '');
   const ph = t.split(/(?<=[.!?»])\s+(?=[A-ZÀ-ÖØ-Ý«“"])/);
   const n = p => p.split(/\s+/).length;
-  const p = ph.find(x => n(x) >= 6 && n(x) <= 40) || ph[0];
+  let p = ph.find(x => n(x) >= 6 && n(x) <= 40) || ph[0];
   p = p.replace(/«\s*/g, '“').replace(/\s*»/g, '”'); // guillemets intérieurs distincts des guillemets de la citation
   return {txt: p.charAt(0).toUpperCase() + p.slice(1), ref: l.ref, evangile: !!dat.evangile};
 }
