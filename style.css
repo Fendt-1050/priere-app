@@ -78,3 +78,21 @@ h2{text-align:left}
 .pic.sm img{max-height:220px}
 .credits{font-size:.8rem;color:var(--mut);text-align:center;margin:18px 6px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.gear{position:absolute;right:14px;top:calc(env(safe-area-inset-top) + 10px);background:none;border:0;font-size:1.6rem;color:var(--mut);min-width:44px;min-height:44px;cursor:pointer;z-index:2}
+.ic.num{font-family:system-ui,sans-serif;font-weight:700;color:var(--ac2);font-size:1.1rem}
+.step.one{border:0}.step.one p{font-size:1.1rem}
+.lfh{display:grid;grid-template-columns:1fr 1fr;gap:10px;font:700 .8rem system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--ac);border-bottom:2px solid var(--ac);padding:4px 0;margin-top:8px}
+.lf{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.lf p{margin:0;font-size:.95rem;line-height:1.5;white-space:pre-line}
+.lf .la{font-style:italic;color:var(--ac2)}
+.mh{margin:1.3em 0 .2em;font-size:.95rem;color:var(--ac2);text-transform:uppercase;letter-spacing:.06em}
+.mnote{margin:10px 0;color:var(--mut);font-style:italic;font-size:.95rem}
+ul.src{padding-left:1.1em;margin:.3em 0}ul.src li{margin:.5em 0;font-size:.95rem}
+.pic.xs img{max-height:150px;min-height:90px}.pic.xs{margin:8px 0}
+
+.quote{font-style:italic;margin:.7em 0 .3em;line-height:1.5}
+.quote small{display:block;font-style:normal;color:var(--mut);margin-top:.2em;font-size:.82em}
+details.fold{margin:.4em 0}
+details.fold summary{cursor:pointer;font-weight:600;padding:.5em 0}
+details.fold p{margin:.4em 0;line-height:1.55}

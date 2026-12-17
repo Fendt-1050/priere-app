@@ -27,9 +27,10 @@ function go(v, arg){
   clearInterval(timer); timer = null;
   if(wake){ try{wake.release();}catch(e){} wake = null; }
   cur = v;
-  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === (v==='reader'?'prayers':v==='rosaryrun'?'rosary':v)));
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === ({reader:'prayers',rosaryrun:'rosary',messedujour:'messe',ordinaire:'messe',ordo1:'messe'}[v]||v)));
   view.className = 'fade'; void view.offsetWidth;
-  ({home, prayers, reader, rosary, rosaryrun, messe})[v](arg);
+  const f = ({home, prayers, reader, rosary, rosaryrun, messe, messedujour, ordinaire, ordo1, reglages, sources})[v];
+  if(v==='reader' && Array.isArray(arg)) f(arg[0], arg[1]); else f(arg);
   window.scrollTo(0,0);
 }
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => go(b.dataset.v));
@@ -43,15 +44,17 @@ function home(){
   for(let i=6;i>=0;i--){ const d=new Date(); d.setDate(d.getDate()-i); wk += `<div class="${set.has(iso(d))?'on':''}"><span>${set.has(iso(d))?'✓':''}</span>${DAYS[d.getDay()]}</div>`; }
   const m = MYST[mysteryToday()];
   view.innerHTML = `
-    <div class="hero">${ART.hero()}<h1>${hello}</h1><p class="sub">${DAYN[now.getDay()]} ${now.getDate()} ${MONTHN[now.getMonth()]}</p>${ART.fleuron}</div>
+    <button class="gear" id="gr" aria-label="Réglages">⚙</button><div class="hero">${ART.hero()}<h1>${hello}</h1><p class="sub">${DAYN[now.getDay()]} ${now.getDate()} ${MONTHN[now.getMonth()]}</p>${ART.fleuron}</div>
     ${ART.dayPic()}
     ${sug?`<div class="card gold"><span class="pill">Suggestion</span><div class="row"><div class="medal">${ART.prayer(sug.id)}</div><div class="grow"><h2 style="margin:.2em 0">${sug.title}</h2><p class="sub" style="margin:0">${sug.sub}</p></div></div><button class="btn" data-p="${sug.id}">Prier maintenant</button></div>`:''}
     ${saintCard()}
     <div class="card"><div class="row"><div class="grow"><b>📿 ${m.n}</b><div class="sub">Pour aujourd'hui · ${m.jours}</div></div><button class="btn small" id="r">Commencer</button></div></div>
-    <div class="card"><div class="row"><div class="grow"><b>Série en cours</b></div><span class="pill">${streak()} jour${streak()>1?'s':''}</span></div><div class="week">${wk}</div></div><p class="credits">Tableaux du domaine public, Wikimedia Commons : ${ART.credits()}</p>`;
+    <div class="card"><div class="row"><div class="grow"><b>Série en cours</b></div><span class="pill">${streak()} jour${streak()>1?'s':''}</span></div><div class="week">${wk}</div></div>`;
   view.querySelectorAll('[data-p]').forEach(b => b.onclick = () => go('reader', b.dataset.p));
   $('#r').onclick = () => go('rosary');
-  const sm=$('#sm'); if(sm) sm.onclick = () => go('messe');
+  const sm=$('#sm'); if(sm) sm.onclick = () => go('messedujour');
+  jourData(today()).then(dat => { const q = citation(dat), el = $('#fq'); if(q && el && cur==='home'){ el.innerHTML = '« ' + esc(q.txt) + ' »<small>' + (q.evangile?'Évangile':'Épître') + (q.ref?' · '+esc(q.ref):'') + '</small>'; el.hidden = false; } }).catch(()=>{});
+  $('#gr').onclick = () => go('reglages');
 }
 
 const MOIS_D = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
@@ -62,6 +65,7 @@ function dayInfo(d){
   return e ? {main:e[0], comm:e[1], cl:e[2]} : null;
 }
 function saintLine(d,i){
+  return ''; // le saint du jour vient désormais du calendrier de l'Ordo et de la fiche du jour (martyrologe)
   const e=(typeof SAINTS!=='undefined')&&SAINTS[d.slice(5)]; if(!e) return '';
   const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
   const core=norm(e[0]).replace(/^(saint|sainte|bienheureux|bienheureuse)\s+/,'');
@@ -69,38 +73,104 @@ function saintLine(d,i){
   const saint=/^(saint|sainte|bienheureux|bienheureuse) /.test(norm(e[0]));
   if(!saint || (t && new RegExp('(saint|sainte|saints|saintes) '+first+'(?![a-z-])').test(t))) return '';
   const desc=e[1].replace(/<[^>]+>/g,'');
-  return `<p class="sub saint2" style="margin:.7em 0 0;color:var(--tx)"><b>🕊 Saint du jour :</b> ${esc(e[0])}${desc?' <span style="color:var(--mut)">— '+esc(desc)+'</span>':''} <a href="https://nominis.cef.fr/" target="_blank" rel="noopener" style="color:var(--ac);font-size:.8rem">Nominis</a></p>`;
+  return `<p class="sub saint2" style="margin:.7em 0 0;color:var(--tx)"><b>🕊 Saint du jour :</b> ${esc(e[0])}${desc?' <span style="color:var(--mut)">— '+esc(desc)+'</span>':''}</p>`;
 }
 function saintCard(){
   const d = today(), i = dayInfo(d);
   if(!i) return `<div class="card"><b>📖 Messe du jour</b><p class="sub" style="margin:.3em 0 0">Épître et évangile selon le calendrier traditionnel</p><button class="btn ghost" id="sm">Voir</button></div>`;
-  return `<div class="card gold"><span class="pill">Liturgie du jour${i.cl?' · '+CLS[i.cl]:''}</span><h2 style="margin:.4em 0 .1em">${esc(i.main)}</h2>${i.comm?`<p class="sub" style="margin:0">${esc(i.comm)}</p>`:''}${saintLine(d,i)}<button class="btn ghost" id="sm">📖 Épître et évangile</button></div>`;
+  return `<div class="card gold"><span class="pill">Liturgie du jour${i.cl?' · '+CLS[i.cl]:''}</span><h2 style="margin:.4em 0 .1em">${esc(i.main)}</h2>${i.comm?`<p class="sub" style="margin:0">${esc(i.comm)}</p>`:''}${saintLine(d,i)}<p class="quote" id="fq" hidden></p><button class="btn ghost" id="sm">📖 Fiche du jour : saint, épître, évangile</button></div>`;
 }
 function fmtDate(s){ const [y,m,d]=s.split('-').map(Number); const dt=new Date(y,m-1,d); return DAYN[dt.getDay()]+' '+d+' '+MOIS_D[m-1]+' '+y; }
 function shiftDay(s,n){ const [y,m,d]=s.split('-').map(Number); const dt=new Date(y,m-1,d+n); return iso(dt); }
-function messe(arg){
+function messedujour(arg){
   let d = arg || today();
   const i = dayInfo(d);
   view.innerHTML = `<div class="head"><div class="medal big">${ART.svg('calice',74)}</div><h1>Messe du jour</h1><p class="sub">Calendrier traditionnel (missel de 1962)</p>${ART.fleuron}</div>
     <div class="row" style="justify-content:space-between"><button class="btn ghost small" id="pd">←</button><b style="text-align:center">${fmtDate(d)}</b><button class="btn ghost small" id="nd">→</button></div>
     ${i ? `<div class="card gold">${i.cl?`<span class="pill">${CLS[i.cl]}</span>`:''}<h2 style="margin:.1em 0 .1em">${esc(i.main)}</h2>${i.comm?`<p class="sub" style="margin:0">+ ${esc(i.comm)}</p>`:''}${saintLine(d,i)}</div>`
       : `<div class="card"><p class="sub" style="margin:0">Cette date est hors du calendrier intégré (jusqu'au ${fmtDate(CAL_END)}). Le lien ci-dessous donne quand même la messe du jour.</p></div>`}
-    <a class="btn" href="${ordoUrl(d)}" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">📖 Lire l'épître et l'évangile du jour</a>
-    <p class="sub" style="text-align:center;margin-top:10px">S'ouvre sur l'Ordo de la Fraternité Saint-Pie X (latin et français). Il faut une connexion.</p>
-    <button class="btn ghost" id="td">Aujourd'hui</button>`;
-  $('#pd').onclick = () => messe(shiftDay(d,-1));
-  $('#nd').onclick = () => messe(shiftDay(d,1));
-  $('#td').onclick = () => messe();
+    <div id="fiche"><p class="sub" style="text-align:center">Chargement de la fiche du jour…</p></div>
+    <a class="btn ghost" href="${ordoUrl(d)}" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">Ouvrir la messe du jour (latin et français) dans l'Ordo</a>
+    <p class="sub" style="text-align:center;margin-top:10px">Textes lus sur l'Ordo de la Fraternité Saint-Pie X (ordo.fsspx.org). Il faut une connexion. Détails dans Réglages › Sources.</p>
+    <button class="btn ghost" id="td">Aujourd'hui</button><button class="back" id="bk">← Messe</button>`;
+  $('#bk').onclick = () => go('messe');
+  jourData(d).then(dat => { const f = $('#fiche'); if(f && cur==='messedujour') f.innerHTML = ficheHtml(dat); })
+    .catch(() => { const f = $('#fiche'); if(f && cur==='messedujour') f.innerHTML = '<div class="card"><p class="sub" style="margin:0">La fiche du jour n\'a pas pu être chargée (pas de connexion, ou l\'Ordo ne répond pas). Le lien ci-dessous ouvre la messe du jour.</p></div>'; });
+  $('#pd').onclick = () => messedujour(shiftDay(d,-1));
+  $('#nd').onclick = () => messedujour(shiftDay(d,1));
+  $('#td').onclick = () => messedujour();
+}
+
+function messe(){
+  view.innerHTML = `<div class="head"><div class="medal big">${ART.svg('calice',74)}</div><h1>Messe</h1><p class="sub">Forme extraordinaire (missel de 1962)</p>${ART.fleuron}</div>${ART.prayerPic('messe')}
+    <div class="list">
+      <button class="item" id="m1"><span class="ic">${ART.svg('croix',34)}</span><span><b>Messe du jour</b><small>Fête du jour, épître et évangile</small></span></button>
+      <button class="item" id="m2"><span class="ic">${ART.svg('calice',34)}</span><span><b>Ordinaire de la messe</b><small>Latin et français, rite par rite</small></span></button>
+    </div>`;
+  $('#m1').onclick = () => go('messedujour');
+  $('#m2').onclick = () => go('ordinaire');
+}
+
+function ordinaire(){
+  view.innerHTML = `<button class="back" id="b">← Messe</button><div class="head"><h1>Ordinaire de la messe</h1><p class="sub">Choisis un moment de la messe</p>${ART.fleuron}</div><div class="list">` +
+    MESSE.map((m,i)=>`<button class="item" data-i="${i}"><span class="ic num">${i+1}</span><span><b>${esc(m.t)}</b>${m.sub?`<small>${esc(m.sub)}</small>`:''}</span></button>`).join('') + `</div>`;
+  $('#b').onclick = () => go('messe');
+  view.querySelectorAll('[data-i]').forEach(b => b.onclick = () => go('ordo1', +b.dataset.i));
+}
+
+function ordo1(i){
+  const m = MESSE[i];
+  const row = r => r.n ? `<p class="mnote">${esc(r.n)}</p>` : `<div class="lf"><p class="la" lang="la">${esc(r[0])}</p><p class="fr" lang="fr">${esc(r[1])}</p></div>`;
+  view.innerHTML = `<button class="back" id="b">← Ordinaire</button><div class="head"><h1>${esc(m.t)}</h1>${m.sub?`<p class="sub">${esc(m.sub)}</p>`:''}${ART.fleuron}</div>
+    <div class="lfh"><span>Latin</span><span>Français</span></div>` +
+    m.p.map(p=>(p.h?`<h3 class="mh">${esc(p.h)}</h3>`:'')+p.r.map(row).join('')).join('') +
+    `<div class="row" style="margin-top:18px"><button class="btn ghost" id="pv" style="flex:1;width:auto" ${i===0?'disabled':''}>←</button><button class="btn ghost" id="nx" style="flex:1;width:auto" ${i===MESSE.length-1?'disabled':''}>→</button></div>`;
+  $('#b').onclick = () => go('ordinaire');
+  $('#pv').onclick = () => go('ordo1', i-1);
+  $('#nx').onclick = () => go('ordo1', i+1);
+}
+
+function reglages(){
+  view.innerHTML = `<button class="back" id="b">← Accueil</button><div class="head"><h1>Réglages</h1>${ART.fleuron}</div><div class="list">
+    <button class="item" id="so"><span class="ic">📚</span><span><b>Sources</b><small>Textes, calendrier, images et droits</small></span></button></div>`;
+  $('#b').onclick = () => go('home');
+  $('#so').onclick = () => go('sources');
+}
+
+function sources(){
+  const imgs = ART.credits().map(c=>`<li>${esc(c.t)} — ${esc(c.a)} (${esc(c.l)}). Wikimedia Commons, fichier « ${esc(c.f.replace(/_/g,' '))} ».</li>`).join('');
+  view.innerHTML = `<button class="back" id="b">← Réglages</button><div class="head"><h1>Sources</h1><p class="sub">D'où viennent les textes et les images</p>${ART.fleuron}</div>` +
+    SOURCES.map(g=>`<h2>${esc(g.t)}</h2><ul class="src">${g.t==='Images'?imgs:g.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('');
+  $('#b').onclick = () => go('reglages');
 }
 
 function prayers(){
   view.innerHTML = `<div class="head"><h1>Prières</h1><p class="sub">Choisis une prière</p>${ART.fleuron}</div><div class="list">` +
-    PRAYERS.map(p=>`<button class="item" data-p="${p.id}"><span class="ic">${ART.svg({matin:'soleil',reveil:'soleil',soir:'lune',usuelles:'croix',angelus:'etoile',repas:'calice',joseph:'lys',vierge:'etoile',jesus:'coeur',autres:'colombe'}[p.id]||'croix',34)}</span><span><b>${p.title}</b><small>${p.sub}</small></span></button>`).join('') + `</div>`;
+    PRAYERS.map(p=>`<button class="item" data-p="${p.id}"><span class="ic">${ART.svg(ART.motif(p.id),34)}</span><span><b>${p.title}</b><small>${p.sub}</small></span></button>`).join('') + `</div>`;
   view.querySelectorAll('[data-p]').forEach(b => b.onclick = () => go('reader', b.dataset.p));
 }
 
-function reader(id){
+const COLL = ['usuelles','joseph','vierge','michel','jesus','autres'];
+function reader(id, n){
   const p = PRAYERS.find(x=>x.id===id);
+  const coll = COLL.includes(id);
+  if(coll && n==null){
+    view.innerHTML = `<button class="back" id="b">← Prières</button><div class="banner">${ART.prayer(p.id)}<h1>${p.title}</h1><p class="sub">${p.sub}</p>${ART.fleuron}</div>${ART.prayerPic(p.id)}<div class="list">` +
+      p.steps.map((s,i)=>`<button class="item" data-n="${i}"><span class="ic num">${i+1}</span><span><b>${esc(s.t)}</b></span></button>`).join('') + `</div>`;
+    $('#b').onclick = () => go('prayers');
+    view.querySelectorAll('[data-n]').forEach(b => b.onclick = () => go('reader', [id, +b.dataset.n]));
+    return;
+  }
+  if(coll){ // une seule prière
+    const s = p.steps[n];
+    view.innerHTML = `<button class="back" id="b">← ${esc(p.title)}</button><div class="banner"><h1 style="font-size:1.5rem">${esc(s.t)}</h1>${ART.fleuron}</div><div class="step one"><p>${esc(s.x)}</p></div>
+      <div class="row" style="margin-top:18px"><button class="btn ghost" id="pv" style="flex:1;width:auto" ${n===0?'disabled':''}>←</button><button class="btn" id="d" style="flex:2;width:auto">Amen ✓</button><button class="btn ghost" id="nx" style="flex:1;width:auto" ${n===p.steps.length-1?'disabled':''}>→</button></div>`;
+    $('#b').onclick = () => go('reader', [id]);
+    $('#d').onclick = () => { logDone(id); go('reader', [id]); };
+    $('#pv').onclick = () => go('reader', [id, n-1]);
+    $('#nx').onclick = () => go('reader', [id, n+1]);
+    return;
+  }
   view.innerHTML = `<button class="back" id="b">← Prières</button><div class="banner">${ART.prayer(p.id)}<h1>${p.title}</h1><p class="sub">${p.sub}</p>${ART.fleuron}</div>${ART.prayerPic(p.id)}` +
     p.steps.map(s=>`<div class="step"><h3>${esc(s.t)}</h3><p>${esc(s.x)}</p></div>`).join('') +
     `<button class="btn" id="d">Amen ✓ Terminer</button>`;
