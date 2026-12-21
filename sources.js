@@ -18,7 +18,7 @@ const SOURCES = [
  ]},
  {t:"Calendrier et saint du jour", items:[
   "Calendrier liturgique de la forme extraordinaire (missel de 1962) : Ordo de la Fraternité Saint-Pie X, ordo.fsspx.org (le lien « Épître et évangile » ouvre cette page).",
-  "Fiche du jour (vie du saint, martyrologe romain, citation, épître et évangile) : lue en direct sur l'API publique de l'Ordo de la Fraternité Saint-Pie X, ordo.fsspx.org. Rien n'est recopié dans l'appli. Les traductions et les notices appartiennent à leurs auteurs et éditeurs, nommés dans la page « Sources des textes » de l'Ordo (Divinum Officium, Introibo.fr, Missel quotidien Clovis, entre autres).",
+  "Fiche du jour (vie du saint, martyrologe romain, citation, épître et évangile) : lue en direct sur l'API publique de l'Ordo de la Fraternité Saint-Pie X, ordo.fsspx.org. Rien n'est recopié dans l'appli : la fiche est gardée sur ton téléphone, 14 jours au plus, pour pouvoir la lire hors connexion. Les traductions et les notices appartiennent à leurs auteurs et éditeurs, nommés dans la page « Sources des textes » de l'Ordo (Divinum Officium, Introibo.fr, Missel quotidien Clovis, entre autres).",
   "La citation du jour est la première phrase de l'évangile du jour (de 6 à 40 mots, après la formule d'ouverture) ; à défaut, de l'épître."
  ]},
  {t:"Images", items:[]},

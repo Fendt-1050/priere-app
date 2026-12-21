@@ -24,6 +24,10 @@ async function applyAwake(){
   } catch(e){ wl = null; }
 }
 applyTheme();
+const prefetch = () => { if(S.offline !== false && typeof jourPrefetch === 'function') jourPrefetch(7); };
+setTimeout(prefetch, 3000);
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') setTimeout(prefetch, 1500); });
+window.addEventListener('online', prefetch);
 document.addEventListener('visibilitychange', applyAwake);
 ['pointerdown','keydown'].forEach(ev => document.addEventListener(ev, () => { if(!wl && S.awake !== false) applyAwake(); }, {passive:true}));
 applyAwake();
@@ -153,10 +157,12 @@ function reglages(){
   view.innerHTML = `<button class="back" id="b">← Accueil</button><div class="head"><h1>Réglages</h1>${ART.fleuron}</div><div class="list">
     <label class="row"><span><b>Mode sombre</b><small>Fond sombre, plus reposant le soir</small></span><input type="checkbox" class="sw" id="dk" ${S.dark?'checked':''}></label>
     <label class="row"><span><b>Écran toujours allumé</b><small>${wlOk ? "L'écran ne s'éteint pas tant que l'appli est ouverte" : "Non pris en charge par ce navigateur"}</small></span><input type="checkbox" class="sw" id="aw" ${S.awake!==false && wlOk?'checked':''} ${wlOk?'':'disabled'}></label>
+    <label class="row"><span><b>Messe de la semaine hors connexion</b><small>Garde la fiche du jour (saint, épître, évangile) des 7 prochains jours sur ton téléphone</small></span><input type="checkbox" class="sw" id="of" ${S.offline!==false?'checked':''}></label>
     <button class="item" id="so"><span class="ic">📚</span><span><b>Sources</b><small>Textes, calendrier, images et droits</small></span></button></div>`;
   $('#b').onclick = () => go('home');
   $('#so').onclick = () => go('sources');
   $('#dk').onchange = e => { S.dark = e.target.checked; save(); applyTheme(); };
+  $('#of').onchange = e => { S.offline = e.target.checked; save(); if(S.offline) prefetch(); };
   $('#aw').onchange = e => { S.awake = e.target.checked; save(); applyAwake(); };
 }
 

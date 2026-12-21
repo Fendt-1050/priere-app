@@ -16,12 +16,27 @@ async function jourData(d){
   const [mr, tx] = await Promise.all([get(base + '/martyrology'), get(base + '/texts')]);
   const it = (tx.texts && tx.texts.missa && tx.texts.missa.items) || {};
   const out = {v:2, mart:plain(mr.martyrology), sanc:plain(mr.sanctoral), lectio:it.lectio1 || '', epistre:it.epistola || '', evangile:it.evangelia || ''};
+  if(!out.sanc && !out.evangile && !out.lectio && !out.epistre) return out; // réponse vide : on ne la garde pas
   try {
     localStorage.setItem(k, JSON.stringify(out));
     // on ne garde que les 14 derniers jours
     Object.keys(localStorage).filter(x => x.startsWith(JOUR_KEY) && x < JOUR_KEY + jIso(new Date(Date.now() - 14*864e5))).forEach(x => localStorage.removeItem(x));
   } catch(e){}
   return out;
+}
+
+// Hors connexion : garde la fiche des prochains jours sur l'appareil (appelé au démarrage et au retour dans l'appli)
+let jPre = false;
+async function jourPrefetch(n){
+  if(jPre || (navigator.onLine === false)) return;
+  jPre = true;
+  try {
+    for(let i = 0; i < n; i++){
+      const d = jIso(new Date(Date.now() + i*864e5));
+      if(localStorage.getItem(JOUR_KEY + d)) continue;
+      try { await jourData(d); } catch(e){ break; } // pas de réseau ou Ordo en panne : on réessaiera plus tard
+    }
+  } finally { jPre = false; }
 }
 
 // L'API renvoie parfois du HTML (un début tronqué `" data-lang="fr">`, puis <h4><span class='ref'>…</span> réf</h4><p>…</p>).
