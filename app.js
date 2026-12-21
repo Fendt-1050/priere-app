@@ -48,10 +48,11 @@ let cur = 'home', timer = null, wake = null;
 function go(v, arg){
   clearInterval(timer); timer = null;
   if(wake){ try{wake.release();}catch(e){} wake = null; }
+  if(v !== 'missel'){ document.body.classList.remove('missel'); document.querySelectorAll('.mbar, .mjump').forEach(n => n.remove()); }
   cur = v;
-  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === ({reader:'prayers',rosaryrun:'rosary',messedujour:'messe',ordinaire:'messe',ordo1:'messe'}[v]||v)));
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === ({reader:'prayers',rosaryrun:'rosary',messedujour:'messe',ordinaire:'messe',ordo1:'messe',missel:'messe'}[v]||v)));
   view.className = 'fade'; void view.offsetWidth;
-  const f = ({home, prayers, reader, rosary, rosaryrun, messe, messedujour, ordinaire, ordo1, reglages, sources})[v];
+  const f = ({home, prayers, reader, rosary, rosaryrun, messe, messedujour, ordinaire, ordo1, missel, reglages, sources})[v];
   if(v==='reader' && Array.isArray(arg)) f(arg[0], arg[1]); else f(arg);
   window.scrollTo(0,0);
 }
@@ -126,9 +127,11 @@ function messedujour(arg){
 function messe(){
   view.innerHTML = `<div class="head"><div class="medal big">${ART.svg('calice',74)}</div><h1>Messe</h1><p class="sub">Forme extraordinaire (missel de 1962)</p>${ART.fleuron}</div>${ART.prayerPic('messe')}
     <div class="list">
+      <button class="item" id="m0"><span class="ic">${ART.svg('calice',34)}</span><span><b>Mode missel</b><small>Suivre la messe pas à pas : ordinaire et textes du jour</small></span></button>
       <button class="item" id="m1"><span class="ic">${ART.svg('croix',34)}</span><span><b>Messe du jour</b><small>Fête du jour, épître et évangile</small></span></button>
       <button class="item" id="m2"><span class="ic">${ART.svg('calice',34)}</span><span><b>Ordinaire de la messe</b><small>Latin et français, rite par rite</small></span></button>
     </div>`;
+  $('#m0').onclick = () => go('missel');
   $('#m1').onclick = () => go('messedujour');
   $('#m2').onclick = () => go('ordinaire');
 }
@@ -150,6 +153,67 @@ function ordo1(i){
   $('#b').onclick = () => go('ordinaire');
   $('#pv').onclick = () => go('ordo1', i-1);
   $('#nx').onclick = () => go('ordo1', i+1);
+}
+
+// ---- Mode missel : la messe dans l'ordre, ordinaire (latin | français) et propre du jour ----
+const mRow = r => r.n ? `<p class="mnote">${esc(r.n)}</p>` : `<div class="lf"><p class="la" lang="la">${esc(r[0])}</p><p class="fr" lang="fr">${esc(r[1])}</p></div>`;
+const mRows = (rows, i0, i1) => `<div class="lfh"><span>Latin</span><span>Français</span></div>` + rows.slice(i0, i1).map(mRow).join('');
+const mAll = i => MESSE[i].p.map(p => (p.h ? `<h3 class="mh">${esc(p.h)}</h3>` : '') + p.r.map(mRow).join('')).join('');
+const mHead = i => `<div class="lfh"><span>Latin</span><span>Français</span></div>`;
+const MS = [
+  {t:'Prières au bas de l\'autel', f:(P) => mHead() + mAll(0) + mAll(1)},
+  {t:'Introït', f:(P) => P('Introït','introit')},
+  {t:'Kyrie', f:() => mHead() + mAll(2)},
+  {t:'Gloria', f:() => mHead() + mAll(3)},
+  {t:'Collecte', f:(P) => mHead() + mRow(MESSE[4].p[0].r[0]) + P('Collecte','oratio') + MESSE[4].p[0].r.slice(1).map(mRow).join('')},
+  {t:'Épître et graduel', f:(P) => P('Lecture','lectio',true) + P('Graduel','grad1',true) + P('Épître','epistre') + P('Graduel','grad',true) + mHead() + mRow(MESSE[5].p[0].r[0])},
+  {t:'Évangile', f:(P) => mHead() + MESSE[5].p[0].r.slice(1,3).map(mRow).join('') + P('Évangile','evangile') + mRow(MESSE[5].p[0].r[3])},
+  {t:'Credo', f:() => mHead() + mAll(6)},
+  {t:'Offertoire', f:(P) => { const ps = MESSE[7].p, sec = ps.findIndex(p => p.h === 'Secrète'); const corps = ps.map((p,k) => k===sec ? '' : (p.h ? `<h3 class="mh">${esc(p.h)}</h3>` : '') + p.r.map(mRow).join('') + (k===0 ? P('Offertoire (antienne)','offert') : '')).join(''); return mHead() + corps + P('Secrète','secreta'); }},
+  {t:'Préface et Sanctus', f:() => mHead() + mAll(8)},
+  {t:'Canon', f:() => mHead() + mAll(9)},
+  {t:'Notre Père', f:() => mHead() + mAll(10)},
+  {t:'Agnus Dei', f:() => mHead() + mAll(11)},
+  {t:'Communion', f:(P) => mHead() + MESSE[12].p.filter(p => !/^Chant de communion/.test(p.h || '')).map(p => (p.h ? `<h3 class="mh">${esc(p.h)}</h3>` : '') + p.r.map(mRow).join('')).join('') + P('Communion (antienne)','comm')},
+  {t:'Postcommunion', f:(P) => mHead() + mRow(MESSE[13].p[0].r[0]) + P('Postcommunion','postcomm')},
+  {t:'Renvoi et bénédiction', f:() => mHead() + mAll(14)},
+  {t:'Dernier Évangile', f:() => mHead() + mAll(15)}
+];
+let mTouch = null;
+function missel(arg){
+  const d = today(), inf = dayInfo(d);
+  let n = (S.mStep && S.mStep.d === d) ? S.mStep.i : 0;
+  if(typeof arg === 'number') n = arg;
+  n = Math.max(0, Math.min(MS.length-1, n));
+  S.mStep = {d, i:n}; save();
+  document.body.classList.add('missel');
+  document.querySelectorAll('.mbar, .mjump').forEach(x => x.remove());
+  const dat = jourCached(d);
+  const etat = dat ? 'ok' : (navigator.onLine === false ? 'echec' : 'charge');
+  const P = (label, key, facultatif) => { const raw = dat && dat[key]; if(!raw && facultatif && dat) return ''; return propreHtml(label, raw, dat ? 'ok' : etat); };
+  const st = MS[n];
+  view.innerHTML = `<div class="mtitle"><small>${esc(inf ? inf.main : fmtDate(d))}</small><h1>${esc(st.t)}</h1></div>` + st.f(P) +
+    `<div class="mfin">${n < MS.length-1 ? 'Suivant : ' + esc(MS[n+1].t) : 'Fin de la messe. Deo gratias.'}</div>`;
+  const top = document.createElement('div'); top.className = 'mbar top';
+  top.innerHTML = `<button id="mx" aria-label="Quitter">✕</button><div class="mprog"><span>${n+1} / ${MS.length}</span><i style="width:${(n+1)/MS.length*100}%"></i></div><button id="mj" aria-label="Aller à…">☰</button>`;
+  const bot = document.createElement('div'); bot.className = 'mbar bot';
+  bot.innerHTML = `<button id="mp" ${n===0?'disabled':''}>←</button><button id="mn" class="main" ${n===MS.length-1?'disabled':''}>Suivant →</button>`;
+  document.body.append(top, bot);
+  $('#mx').onclick = () => go('messe');
+  $('#mp').onclick = () => missel(n-1);
+  $('#mn').onclick = () => missel(n+1);
+  $('#mj').onclick = () => {
+    const o = document.createElement('div'); o.className = 'mjump';
+    o.innerHTML = `<div class="sheet"><h2>Aller à…</h2>` + MS.map((s,k) => `<button data-k="${k}" class="${k===n?'on':''}">${k+1}. ${esc(s.t)}</button>`).join('') + `<button class="close">Fermer</button></div>`;
+    o.onclick = e => { if(e.target === o || e.target.classList.contains('close')) o.remove(); const b = e.target.closest('[data-k]'); if(b){ o.remove(); missel(+b.dataset.k); } };
+    document.body.append(o);
+  };
+  view.ontouchstart = e => { mTouch = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null; };
+  view.ontouchend = e => { if(!mTouch || cur !== 'missel') return; const t = e.changedTouches[0], dx = t.clientX - mTouch[0], dy = t.clientY - mTouch[1]; mTouch = null; if(Math.abs(dx) > 80 && Math.abs(dy) < 45){ if(dx < 0 && n < MS.length-1) missel(n+1); else if(dx > 0 && n > 0) missel(n-1); } };
+  window.scrollTo(0,0);
+  if(!dat){ // texte du jour pas encore gardé : on le charge puis on réaffiche la même étape
+    jourData(d).then(() => { if(cur === 'missel') missel(n); }).catch(() => { if(cur === 'missel' && etat !== 'echec'){ view.querySelectorAll('.propre.vide .sub').forEach(p => { p.textContent = "Texte du jour indisponible : pas de connexion, et ce jour n'est pas encore gardé sur ton téléphone."; }); } });
+  }
 }
 
 function reglages(){

@@ -9,13 +9,13 @@ function jourUrl(d){ return 'https://ordo.fsspx.org/fr/day/' + d; }
 
 async function jourData(d){
   const k = JOUR_KEY + d;
-  try { const c = JSON.parse(localStorage.getItem(k)); if(c && c.v === 3) return c; } catch(e){}
+  try { const c = JSON.parse(localStorage.getItem(k)); if(c && c.v === 4) return c; } catch(e){}
   const [y, m, dd] = d.split('-');
   const base = ORDO_API + y + '/' + m + '/' + dd;
   const get = u => fetch(u, {headers:{Accept:'application/json'}}).then(r => r.ok ? r.json() : Promise.reject(new Error('http ' + r.status)));
   const [mr, tx] = await Promise.all([get(base + '/martyrology'), get(base + '/texts')]);
   const it = (tx.texts && tx.texts.missa && tx.texts.missa.items) || {};
-  const out = {v:3, mart:plain(mr.martyrology), sanc:plain(mr.sanctoral), lectio:it.lectio1 || '', epistre:it.epistola || '', evangile:it.evangelia || '', introit:it.introit || '', grad1:it.graduale1 || '', grad:it.graduale || '', offert:it.offertorium || '', comm:it.communio || ''};
+  const out = {v:4, mart:plain(mr.martyrology), sanc:plain(mr.sanctoral), lectio:it.lectio1 || '', epistre:it.epistola || '', evangile:it.evangelia || '', introit:it.introit || '', grad1:it.graduale1 || '', grad:it.graduale || '', offert:it.offertorium || '', comm:it.communio || '', oratio:it.oratio || '', secreta:it.secreta || '', postcomm:it.postcommunio || ''};
   if(!out.sanc && !out.evangile && !out.lectio && !out.epistre) return out; // réponse vide : on ne la garde pas
   try {
     localStorage.setItem(k, JSON.stringify(out));
@@ -33,7 +33,7 @@ async function jourPrefetch(n){
   try {
     for(let i = 0; i < n; i++){
       const d = jIso(new Date(Date.now() + i*864e5));
-      try { const c = JSON.parse(localStorage.getItem(JOUR_KEY + d)); if(c && c.v === 3) continue; } catch(e){}
+      try { const c = JSON.parse(localStorage.getItem(JOUR_KEY + d)); if(c && c.v === 4) continue; } catch(e){}
       try { await jourData(d); } catch(e){ break; } // pas de réseau ou Ordo en panne : on réessaiera plus tard
     }
   } finally { jPre = false; }
@@ -77,6 +77,18 @@ function citation(dat){
   let p = ph.find(x => n(x) >= 6 && n(x) <= 40) || ph[0];
   p = p.replace(/«\s*/g, '“').replace(/\s*»/g, '”'); // guillemets intérieurs distincts des guillemets de la citation
   return {txt: p.charAt(0).toUpperCase() + p.slice(1), ref: l.ref, evangile: !!dat.evangile};
+}
+
+// Lecture synchrone du jour déjà gardé sur l'appareil (null si absent)
+function jourCached(d){ try { const c = JSON.parse(localStorage.getItem(JOUR_KEY + d)); return c && c.v === 4 ? c : null; } catch(e){ return null; } }
+
+// Bloc « du jour » du mode missel : texte entier (français), ou un message si le texte manque
+function propreHtml(label, raw, etat){
+  const l = raw ? (/<h4|<p[ >]/i.test(jClean(raw)) ? splitLecture(raw) : {ref:'', corps: plain(raw)}) : null;
+  const tete = `<span class="pill">Du jour</span><h3 class="ph">${jEsc(label)}${l && l.ref ? ' · ' + jEsc(l.ref) : ''}</h3>`;
+  if(l && l.corps) return `<div class="propre">${tete}${l.corps.split('\n').map(x => `<p>${jEsc(x)}</p>`).join('')}</div>`;
+  const msg = etat === 'charge' ? 'Chargement du texte du jour…' : etat === 'echec' ? 'Texte du jour indisponible : pas de connexion, et ce jour n\'est pas encore gardé sur ton téléphone. Ouvre l\'appli une fois avec du réseau (Réglages › Messe de la semaine hors connexion).' : 'Ce texte n\'est pas fourni pour ce jour.';
+  return `<div class="propre vide">${tete}<p class="sub" style="margin:0">${msg}</p></div>`;
 }
 
 const paras = s => String(s || '').split('\n').map(x => x.trim()).filter(Boolean);
