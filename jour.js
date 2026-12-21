@@ -9,13 +9,13 @@ function jourUrl(d){ return 'https://ordo.fsspx.org/fr/day/' + d; }
 
 async function jourData(d){
   const k = JOUR_KEY + d;
-  try { const c = JSON.parse(localStorage.getItem(k)); if(c && c.v === 2) return c; } catch(e){}
+  try { const c = JSON.parse(localStorage.getItem(k)); if(c && c.v === 3) return c; } catch(e){}
   const [y, m, dd] = d.split('-');
   const base = ORDO_API + y + '/' + m + '/' + dd;
   const get = u => fetch(u, {headers:{Accept:'application/json'}}).then(r => r.ok ? r.json() : Promise.reject(new Error('http ' + r.status)));
   const [mr, tx] = await Promise.all([get(base + '/martyrology'), get(base + '/texts')]);
   const it = (tx.texts && tx.texts.missa && tx.texts.missa.items) || {};
-  const out = {v:2, mart:plain(mr.martyrology), sanc:plain(mr.sanctoral), lectio:it.lectio1 || '', epistre:it.epistola || '', evangile:it.evangelia || ''};
+  const out = {v:3, mart:plain(mr.martyrology), sanc:plain(mr.sanctoral), lectio:it.lectio1 || '', epistre:it.epistola || '', evangile:it.evangelia || '', introit:it.introit || '', grad1:it.graduale1 || '', grad:it.graduale || '', offert:it.offertorium || '', comm:it.communio || ''};
   if(!out.sanc && !out.evangile && !out.lectio && !out.epistre) return out; // réponse vide : on ne la garde pas
   try {
     localStorage.setItem(k, JSON.stringify(out));
@@ -33,7 +33,7 @@ async function jourPrefetch(n){
   try {
     for(let i = 0; i < n; i++){
       const d = jIso(new Date(Date.now() + i*864e5));
-      if(localStorage.getItem(JOUR_KEY + d)) continue;
+      try { const c = JSON.parse(localStorage.getItem(JOUR_KEY + d)); if(c && c.v === 3) continue; } catch(e){}
       try { await jourData(d); } catch(e){ break; } // pas de réseau ou Ordo en panne : on réessaiera plus tard
     }
   } finally { jPre = false; }
@@ -85,11 +85,11 @@ function ficheHtml(dat){
   const q = citation(dat);
   const sanc = paras(dat.sanc);
   const lect = (label, raw) => {
-    const l = splitLecture(raw); if(!l.corps) return '';
+    const l = /<h4|<p[ >]/i.test(jClean(raw)) ? splitLecture(raw) : {ref:'', corps: plain(raw)}; if(!l.corps) return '';
     return `<details class="fold"><summary>${label}${l.ref ? ' · ' + jEsc(l.ref) : ''}</summary>${l.corps.split('\n').map(x => `<p>${jEsc(x)}</p>`).join('')}</details>`;
   };
   return `${q ? `<div class="card"><span class="pill">Citation du jour</span><p class="quote">« ${jEsc(q.txt)} »</p><p class="sub" style="margin:0">${q.evangile ? 'Évangile' : 'Épître'}${q.ref ? ' · ' + jEsc(q.ref) : ''}</p></div>` : ''}
     ${sanc.length ? `<div class="card"><span class="pill">Vie du saint</span><h2 style="margin:.4em 0 .2em">${jEsc(sanc[0])}</h2>${sanc.slice(1).map(x => `<p>${jEsc(x)}</p>`).join('')}</div>` : ''}
-    <div class="card"><span class="pill">Textes de la messe</span>${lect('Lecture', dat.lectio)}${lect('Épître', dat.epistre)}${lect('Évangile', dat.evangile)}</div>
+    <div class="card"><span class="pill">Textes de la messe</span>${lect('Introït', dat.introit)}${lect('Lecture', dat.lectio)}${lect('Graduel', dat.grad1)}${lect('Épître', dat.epistre)}${lect('Graduel', dat.grad)}${lect('Évangile', dat.evangile)}${lect('Offertoire', dat.offert)}${lect('Communion', dat.comm)}</div>
     ${dat.mart ? `<details class="fold card"><summary>Martyrologe romain du jour</summary>${paras(dat.mart).map(x => `<p>${jEsc(x)}</p>`).join('')}</details>` : ''}`;
 }
