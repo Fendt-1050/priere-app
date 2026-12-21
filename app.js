@@ -9,6 +9,24 @@ const MONTHN = ['janvier','février','mars','avril','mai','juin','juillet','aoû
 let S = { log:[], intentions:[] };
 try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY)||'{}')); } catch(e){}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} };
+
+// Réglages d'affichage : mode sombre et écran qui ne s'éteint pas
+function applyTheme(){
+  document.documentElement.dataset.theme = S.dark ? 'dark' : 'light';
+  const m = document.querySelector('meta[name=theme-color]'); if(m) m.content = S.dark ? '#12161f' : '#f6f1e7';
+}
+let wl = null;
+async function applyAwake(){
+  try {
+    if(S.awake !== false && 'wakeLock' in navigator && document.visibilityState === 'visible'){
+      if(!wl){ wl = await navigator.wakeLock.request('screen'); wl.addEventListener('release', () => { wl = null; }); }
+    } else if(wl){ const w = wl; wl = null; await w.release(); }
+  } catch(e){ wl = null; }
+}
+applyTheme();
+document.addEventListener('visibilitychange', applyAwake);
+['pointerdown','keydown'].forEach(ev => document.addEventListener(ev, () => { if(!wl && S.awake !== false) applyAwake(); }, {passive:true}));
+applyAwake();
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const iso = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const today = () => iso(new Date());
@@ -131,10 +149,15 @@ function ordo1(i){
 }
 
 function reglages(){
+  const wlOk = 'wakeLock' in navigator;
   view.innerHTML = `<button class="back" id="b">← Accueil</button><div class="head"><h1>Réglages</h1>${ART.fleuron}</div><div class="list">
+    <label class="row"><span><b>Mode sombre</b><small>Fond sombre, plus reposant le soir</small></span><input type="checkbox" class="sw" id="dk" ${S.dark?'checked':''}></label>
+    <label class="row"><span><b>Écran toujours allumé</b><small>${wlOk ? "L'écran ne s'éteint pas tant que l'appli est ouverte" : "Non pris en charge par ce navigateur"}</small></span><input type="checkbox" class="sw" id="aw" ${S.awake!==false && wlOk?'checked':''} ${wlOk?'':'disabled'}></label>
     <button class="item" id="so"><span class="ic">📚</span><span><b>Sources</b><small>Textes, calendrier, images et droits</small></span></button></div>`;
   $('#b').onclick = () => go('home');
   $('#so').onclick = () => go('sources');
+  $('#dk').onchange = e => { S.dark = e.target.checked; save(); applyTheme(); };
+  $('#aw').onchange = e => { S.awake = e.target.checked; save(); applyAwake(); };
 }
 
 function sources(){
