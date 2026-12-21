@@ -3,6 +3,7 @@ const SOURCES = [
  {t:"Textes de prières", items:[
   "Livre de prières personnel de Titi : photos transcrites (prière du matin, du soir, « À votre réveil », Angélus, bénédicité et grâces, chapelet).",
   "La Porte Latine, Fraternité Saint-Pie X, District de France : « Prières à saint Joseph » (19 décembre 2023), « Prières à la Vierge Marie » (15 décembre 2023), « Prières à Saint Michel » (21 septembre 2023), ainsi que les autres fiches du même éditeur ajoutées au projet (prières usuelles du chrétien, prières du matin et du soir, histoire et récitation du saint Rosaire).",
+  "La Porte Latine, Fraternité Saint-Pie X, District de France : « Chemin de croix avec le Christ prêtre » (abbé Patrick de la Rocque, 9 avril 2020, La Porte Latine d'avril 2020).",
   "Encyclique Quamquam pluries (Léon XIII, 15 août 1899) : prière à saint Joseph.",
   "Documentation Catholique, 13 avril 1958 : prière de Pie XII à saint Joseph artisan (fête instituée en 1955).",
   "Prières de Léon XIII après la messe : prière à saint Michel.",

@@ -21,7 +21,7 @@ const ART = (() => {
     epines: ()=>Array.from({length:14},(_,i)=>{const a=i*2*Math.PI/14,x=100+60*Math.cos(a),y=100+60*Math.sin(a);return `<path d="M${x.toFixed(1)} ${y.toFixed(1)}l${(14*Math.cos(a+.6)).toFixed(1)} ${(14*Math.sin(a+.6)).toFixed(1)}M${x.toFixed(1)} ${y.toFixed(1)}l${(14*Math.cos(a-.6)).toFixed(1)} ${(14*Math.sin(a-.6)).toFixed(1)}" stroke="${G}" stroke-width="2.2" stroke-linecap="round"/>`}).join('')+`<circle cx="100" cy="100" r="60" fill="none" stroke="${G}" stroke-width="4" stroke-dasharray="10 5"/>`+cross(.5),
     couronne: ()=>`<path d="M44 128l-4-56 30 28 30-44 30 44 30-28-4 56z" fill="${G}"/><rect x="44" y="132" width="112" height="10" fill="${G2}"/>`+[[40,68],[100,50],[160,68]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="6" fill="${G}"/>`).join('')+rays(24,76,94,1,.35),
   };
-  const byPrayer = {matin:'soleil',reveil:'soleil',soir:'lune',usuelles:'croix',angelus:'etoile',repas:'calice',joseph:'lys',vierge:'etoile',jesus:'coeur',michel:'epee',autres:'colombe',messe:'calice'};
+  const byPrayer = {matin:'soleil',reveil:'soleil',soir:'lune',usuelles:'croix',angelus:'etoile',repas:'calice',joseph:'lys',vierge:'etoile',jesus:'coeur',croix:'croix',michel:'epee',autres:'colombe',messe:'calice'};
   const byMyst = {joyeux:'etoile',douloureux:'epines',glorieux:'soleil'};
 
   // Tableaux du domaine public (Wikimedia Commons) — chargés en ligne, repli sur l'art SVG hors connexion
@@ -37,7 +37,7 @@ const ART = (() => {
     angelus:{f:'Jean-François_Millet_Angelus.jpg',t:'L’Angélus',a:'Jean-François Millet, 1857-1859',l:'domaine public'}
   };
   const picUrl = (k,w=700) => 'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(PICS[k].f)+'?width='+w;
-  const byPrayerPic = {matin:'resurrection',reveil:'resurrection',soir:'rosaire',usuelles:'crucifixion',angelus:'angelus',joseph:'joseph',vierge:'assomption',michel:'michel',jesus:'coeur',autres:'michel',messe:'crucifixion'};
+  const byPrayerPic = {matin:'resurrection',reveil:'resurrection',soir:'rosaire',usuelles:'crucifixion',angelus:'angelus',joseph:'joseph',vierge:'assomption',michel:'michel',jesus:'coeur',croix:'crucifixion',autres:'michel',messe:'crucifixion'};
   const byMystPic = {joyeux:'annonciation',douloureux:'crucifixion',glorieux:'resurrection'};
   const pic = (k,cls='') => PICS[k] ? `<figure class="pic ${cls}"><img src="${picUrl(k)}" alt="${PICS[k].t}" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('figure').remove()"><figcaption>${PICS[k].t}</figcaption></figure>` : '';
   const dayPic = d => { const ks=Object.keys(PICS); return ks[Math.floor(d/864e5)%ks.length]; };

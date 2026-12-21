@@ -173,7 +173,7 @@ function prayers(){
   view.querySelectorAll('[data-p]').forEach(b => b.onclick = () => go('reader', b.dataset.p));
 }
 
-const COLL = ['usuelles','joseph','vierge','michel','jesus','autres'];
+const COLL = ['usuelles','joseph','vierge','michel','jesus','croix','autres'];
 function reader(id, n){
   const p = PRAYERS.find(x=>x.id===id);
   const coll = COLL.includes(id);
