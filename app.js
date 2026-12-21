@@ -45,7 +45,7 @@ function streak(){
 const mysteryToday = () => MYST_DAY[new Date().getDay()];
 
 let cur = 'home', timer = null, wake = null;
-function go(v, arg){
+function go(v, arg, nopush){
   clearInterval(timer); timer = null;
   if(wake){ try{wake.release();}catch(e){} wake = null; }
   if(v !== 'missel'){ document.body.classList.remove('missel'); document.querySelectorAll('.mbar, .mjump').forEach(n => n.remove()); }
@@ -55,7 +55,17 @@ function go(v, arg){
   const f = ({home, prayers, reader, rosary, rosaryrun, messe, messedujour, ordinaire, ordo1, missel, reglages, sources})[v];
   if(v==='reader' && Array.isArray(arg)) f(arg[0], arg[1]); else f(arg);
   window.scrollTo(0,0);
+  if(!nopush){ try { history.pushState({v, arg}, ''); } catch(e){} }
 }
+// Bouton retour du téléphone : revient à l'écran précédent de l'appli au lieu de la fermer
+let skipPop = false;
+window.addEventListener('popstate', e => {
+  if(skipPop){ skipPop = false; return; }
+  const ov = document.querySelector('.mjump');
+  if(ov){ ov.remove(); return; } // la liste « Aller à… » est ouverte : on la ferme seulement
+  const s = e.state;
+  if(s && s.v) go(s.v, s.arg, true); else go('home', undefined, true);
+});
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => go(b.dataset.v));
 
 function home(){
@@ -205,8 +215,10 @@ function missel(arg){
   $('#mj').onclick = () => {
     const o = document.createElement('div'); o.className = 'mjump';
     o.innerHTML = `<div class="sheet"><h2>Aller à…</h2>` + MS.map((s,k) => `<button data-k="${k}" class="${k===n?'on':''}">${k+1}. ${esc(s.t)}</button>`).join('') + `<button class="close">Fermer</button></div>`;
-    o.onclick = e => { if(e.target === o || e.target.classList.contains('close')) o.remove(); const b = e.target.closest('[data-k]'); if(b){ o.remove(); missel(+b.dataset.k); } };
+    const ferme = () => { o.remove(); skipPop = true; history.back(); };
+    o.onclick = e => { const b = e.target.closest('[data-k]'); if(b){ ferme(); missel(+b.dataset.k); } else if(e.target === o || e.target.classList.contains('close')) ferme(); };
     document.body.append(o);
+    try { history.pushState({ov:1, v:'missel'}, ''); } catch(e){}
   };
   view.ontouchstart = e => { mTouch = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null; };
   view.ontouchend = e => { if(!mTouch || cur !== 'missel') return; const t = e.changedTouches[0], dx = t.clientX - mTouch[0], dy = t.clientY - mTouch[1]; mTouch = null; if(Math.abs(dx) > 80 && Math.abs(dy) < 45){ if(dx < 0 && n < MS.length-1) missel(n+1); else if(dx > 0 && n > 0) missel(n-1); } };
@@ -312,7 +324,8 @@ function rosaryrun(k){
   draw();
 }
 
-go('home');
+try { history.replaceState({v:'home'}, ''); } catch(e){}
+go('home', undefined, true);
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   // recharge une fois quand une nouvelle version prend le relais
   if(navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload(),{once:true});
