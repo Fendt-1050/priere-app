@@ -6,6 +6,7 @@ const SOURCES = [
   "Encyclique Quamquam pluries (Léon XIII, 15 août 1899) : prière à saint Joseph.",
   "Documentation Catholique, 13 avril 1958 : prière de Pie XII à saint Joseph artisan (fête instituée en 1955).",
   "Prières de Léon XIII après la messe : prière à saint Michel.",
+  "Prière de saint François d'Assise : texte fourni par Titi.",
   "Saint Louis de Gonzague (1568-1591) : méditation sur les saints Anges et les Anges gardiens.",
   "Litanies des saints : Rituel romain traditionnel (texte français iterfidei), structure vérifiée avec l'Ordo de la Fraternité Saint-Pie X."
  ]},
